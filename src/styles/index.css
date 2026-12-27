@@ -1,6 +1,7 @@
 /* Order matters: later files may override earlier ones. */
 @import './base.css';
 @import './editor.css';
+@import './callouts.css';
 @import './chips.css';
 @import './todos.css';
 @import './theme-picker.css';

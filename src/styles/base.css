@@ -30,6 +30,11 @@
   --syn-variable: #116329;
   --syn-meta: #9a6700;
   --syn-punct: #57606a;
+  --callout-note: #0969da;
+  --callout-tip: #1a7f37;
+  --callout-important: #8250df;
+  --callout-warning: #9a6700;
+  --callout-caution: #cf222e;
 }
 
 * { box-sizing: border-box; }

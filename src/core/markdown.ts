@@ -2,6 +2,7 @@ import { generateJSON } from '@tiptap/core'
 import { marked } from 'marked'
 import { stringify } from 'yaml'
 import type { Doc, Page } from './types'
+import { calloutMarker } from './callouts'
 import { editorExtensions } from '../editor/extensions'
 import { parseDate } from './dates'
 import { frontText, parseFront } from './frontmatter'
@@ -47,6 +48,11 @@ function block(n: Doc, orderedIndex = 0): string {
       return '#'.repeat(n.attrs?.level ?? 2) + ' ' + inline(n).trim()
     case 'blockquote':
       return (n.content ?? []).map(c => block(c)).join('\n\n').split('\n').map(l => '> ' + l).join('\n')
+    case 'callout':
+      // GitHub's alert form: the marker alone on the first line, so other tools show it as a callout.
+      return [`[!${String(n.attrs?.type ?? 'note').toUpperCase()}]`, ...(n.content ?? []).map(c => block(c)).join('\n\n').split('\n')]
+        .map(l => (l ? '> ' + l : '>'))
+        .join('\n')
     case 'codeBlock': {
       const lang = n.attrs?.language && n.attrs.language !== 'plaintext' ? n.attrs.language : ''
       return '```' + lang + '\n' + inline(n) + '\n```'
@@ -152,6 +158,34 @@ function chipify(n: Doc): Doc {
   return { ...n, content: out }
 }
 
+/**
+ * A quote whose first line is only `[!TYPE]` becomes the div the Callout node parses, marker removed.
+ * marked keeps the marker as the first line of the quote's first paragraph.
+ */
+function calloutsToTiptap(dom: Document) {
+  dom.querySelectorAll('blockquote').forEach(q => {
+    const para = q.firstElementChild
+    const head = para?.tagName === 'P' ? para.firstChild : null
+    if (!head || head.nodeType !== 3 /* text */) return
+    const text = head.textContent ?? ''
+    const nl = text.indexOf('\n')
+    const type = calloutMarker(nl < 0 ? text : text.slice(0, nl))
+    if (!type) return
+    if (nl >= 0) head.textContent = text.slice(nl + 1)
+    else {
+      // The marker alone in its paragraph, or followed by a hard break.
+      if (head.nextSibling?.nodeName === 'BR') head.nextSibling.remove()
+      head.remove()
+    }
+    if (!para!.childNodes.length) para!.remove()
+    const div = dom.createElement('div')
+    div.setAttribute('data-callout', type)
+    div.append(...Array.from(q.childNodes))
+    if (!div.children.length) div.append(dom.createElement('p'))
+    q.replaceWith(div)
+  })
+}
+
 /** marked renders GFM tasks as <li><input type=checkbox>; reshape to what the TaskItem node parses. */
 function tasksToTiptap(html: string): string {
   const dom = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
@@ -166,6 +200,7 @@ function tasksToTiptap(html: string): string {
     box.remove()
     li.parentElement?.setAttribute('data-type', 'taskList')
   })
+  calloutsToTiptap(dom)
   return dom.body.innerHTML
 }
 

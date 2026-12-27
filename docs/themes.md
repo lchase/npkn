@@ -38,6 +38,7 @@ Best way to tune a theme: open the **Welcome** page. It renders every element.
 | `font-body`, `font-heading`, `font-mono` | Font stacks (system or already-loaded fonts) |
 | `radius` | Corner radius for code blocks, inputs |
 | `syn-comment` `syn-keyword` `syn-string` `syn-number` `syn-function` `syn-type` `syn-variable` `syn-meta` `syn-punct` | Code syntax colors |
+| `callout-note` `callout-tip` `callout-important` `callout-warning` `callout-caution` | Callout bar, icon and name per type; the box background is a faint tint of the same color |
 
 ## Adding a token
 
