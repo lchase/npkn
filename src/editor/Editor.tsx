@@ -12,6 +12,7 @@ import { TableBar } from './TableBar'
 import { markdownToPage, pastedTableMarkdown } from '../core/markdown'
 import { pastedLinkLines } from '../core/pasteLinks'
 import { LinkEditor, linkTargetAt, type LinkTarget } from './LinkEditor'
+import { ChipEditor, chipTargetAt, type ChipTarget } from './ChipEditor'
 import type { Page } from '../core/types'
 import { updatePage } from '../data/pages'
 
@@ -19,6 +20,7 @@ export function PageEditor({ page }: { page: Page }) {
   const timer = useRef<number>()
   const dirty = useRef(false)
   const [linkTarget, setLinkTarget] = useState<LinkTarget | null>(null)
+  const [chipTarget, setChipTarget] = useState<ChipTarget | null>(null)
   const editorRef = useRef<ReturnType<typeof useEditor>>(null)
   const [findOpen, setFindOpen] = useState(false)
   const findInput = useRef<HTMLInputElement>(null)
@@ -59,6 +61,12 @@ export function PageEditor({ page }: { page: Page }) {
         if (!md || !editorRef.current) return false
         e.preventDefault()
         editorRef.current.commands.insertContent(markdownToPage(md, 'paste').content.content ?? [])
+        return true
+      },
+      // Clicking a chip opens its edit popover.
+      handleClickOn: (_view, _pos, node, nodePos, e) => {
+        if (node.type.name !== 'chip' || e.button !== 0 || !editorRef.current) return false
+        setChipTarget(chipTargetAt(editorRef.current, nodePos))
         return true
       },
       // Cmd/Ctrl+K: edit the link under the caret, or turn the selection into one.
@@ -112,6 +120,9 @@ export function PageEditor({ page }: { page: Page }) {
       <EditorContent editor={editor} className="editor" />
       {editor && <Outline editor={editor} />}
       {editor && linkTarget && <LinkEditor editor={editor} target={linkTarget} onClose={() => setLinkTarget(null)} />}
+      {editor && chipTarget && (
+        <ChipEditor key={chipTarget.pos} editor={editor} target={chipTarget} onClose={() => setChipTarget(null)} />
+      )}
     </>
   )
 }
