@@ -1,0 +1,26 @@
+/* Callouts (editor/Callout.tsx). One color token per type; text stays --text so it reads in any theme. */
+.callout {
+  --c: var(--callout-note);
+  margin: 0.6em 0;
+  padding: 8px 14px 4px;
+  border-left: 3px solid var(--c);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+.callout[data-callout='tip'] { --c: var(--callout-tip); }
+.callout[data-callout='important'] { --c: var(--callout-important); }
+.callout[data-callout='warning'] { --c: var(--callout-warning); }
+.callout[data-callout='caution'] { --c: var(--callout-caution); }
+.callout-head { display: flex; align-items: center; gap: 6px; color: var(--c); user-select: none; }
+.callout-head select {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+}
+.callout-head select:focus-visible { outline: 1px solid var(--c); border-radius: 3px; }
+.callout-head select option { color: var(--text); background: var(--bg); }
+.callout-body > :first-child { margin-top: 4px; }

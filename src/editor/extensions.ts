@@ -7,6 +7,7 @@ import TableRow from '@tiptap/extension-table-row'
 import TableHeader from '@tiptap/extension-table-header'
 import TableCell from '@tiptap/extension-table-cell'
 import { CodeBlock } from './CodeBlock'
+import { Callout } from './Callout'
 import { Chip } from './chip'
 
 /** The document schema. Shared by the editor and by markdown import, so both agree on node types. */
@@ -23,5 +24,6 @@ export const editorExtensions = [
   TableRow,
   TableHeader,
   TableCell,
+  Callout,
   Chip,
 ]

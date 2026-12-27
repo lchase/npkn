@@ -154,5 +154,5 @@ Longer-term thinking (OKF-native storage, an MCP server, A2A) lives in [docs/ide
 - Retrieval is keyword-based. Next step is local embeddings (`nomic-embed-text` via Ollama).
 - Single device. Sync means a storage backend behind `data/pages.ts`.
 - Chips can't be edited after creation; delete and retype.
-- Not yet supported in the editor: tables, images, callouts.
+- Not yet supported in the editor: tables, images.
 - Name is a placeholder. It appears in `package.json` and in `npkn.*` localStorage keys.

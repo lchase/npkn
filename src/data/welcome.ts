@@ -19,6 +19,7 @@ const date = (value: string, offsetDays: number): Inline => ({
 const p = (...c: Inline[]): Doc => ({ type: 'paragraph', content: c })
 const h = (level: 1 | 2 | 3, text: string): Doc => ({ type: 'heading', attrs: { level }, content: [t(text)] })
 const quote = (...c: Inline[]): Doc => ({ type: 'blockquote', content: [p(...c)] })
+const callout = (type: string, ...c: Doc[]): Doc => ({ type: 'callout', attrs: { type }, content: c })
 const hr = (): Doc => ({ type: 'horizontalRule' })
 const li = (c: Inline[], ...nested: Doc[]): Doc => ({ type: 'listItem', content: [p(...c), ...nested] })
 const ul = (...items: Doc[]): Doc => ({ type: 'bulletList', content: items })
@@ -65,6 +66,14 @@ export function buildWelcome(): Doc {
       ),
       p(t('A second paragraph, to show spacing between blocks. Long enough to wrap onto a second line so you can judge line height and measure against the column width.')),
       quote(t('A blockquote. Good for pulled-out thoughts or quoted text.')),
+
+      h(2, 'Callouts'),
+      p(t('Type '), code('/callout'), t(' and pick a type in its header: note, tip, important, warning or caution. In files they are GitHub-style '), code('> [!NOTE]'), t(' quotes.')),
+      callout('note', p(t('A note. Useful context that is worth a second look.'))),
+      callout('tip', p(t('A tip. A better or faster way to do something.'))),
+      callout('important', p(t('Important. Something needed to get it right.'))),
+      callout('warning', p(t('A warning, with a list:')), ul(li([t('Back up the folder first')]), li([t('Then run the import')]))),
+      callout('caution', p(t('Caution. Something that could lose data.'))),
 
       h(2, 'Lists'),
       ul(

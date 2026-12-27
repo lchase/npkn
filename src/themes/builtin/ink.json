@@ -29,6 +29,11 @@
     "syn-type": "#9fd1b8",
     "syn-variable": "#ededee",
     "syn-meta": "#d4a373",
-    "syn-punct": "#a0a2aa"
+    "syn-punct": "#a0a2aa",
+    "callout-note": "#8fb3e0",
+    "callout-tip": "#81b29a",
+    "callout-important": "#c0a6e8",
+    "callout-warning": "#d4a373",
+    "callout-caution": "#ff7a6e"
   }
 }

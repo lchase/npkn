@@ -90,3 +90,20 @@ export const CopyIcon = ({ size }: { size?: number }) => (
 export const FocusIcon = ({ size }: { size?: number }) => (
   <Stroke size={size}><path d="M2.5 6V3.5a1 1 0 0 1 1-1H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10" /></Stroke>
 )
+
+// Callout types (editor/Callout.tsx). Each has its own shape so colour isn't the only difference.
+export const NoteIcon = ({ size }: { size?: number }) => (
+  <Stroke size={size}><circle cx="8" cy="8" r="5.5" /><path d="M8 7.3v3.4" /><circle cx="8" cy="5.2" r=".5" fill="currentColor" /></Stroke>
+)
+export const TipIcon = ({ size }: { size?: number }) => (
+  <Stroke size={size}><path d="M6 11.2c0-1.4-2-2.4-2-4.7a4 4 0 0 1 8 0c0 2.3-2 3.3-2 4.7zM6.3 13.5h3.4" /></Stroke>
+)
+export const ImportantIcon = ({ size }: { size?: number }) => (
+  <Stroke size={size}><path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z" /><path d="M8 5.3v2.4" /><circle cx="8" cy="9.1" r=".4" fill="currentColor" /></Stroke>
+)
+export const WarningIcon = ({ size }: { size?: number }) => (
+  <Stroke size={size}><path d="M8 2.5 14 13H2z" /><path d="M8 6.5v3" /><circle cx="8" cy="11.2" r=".4" fill="currentColor" /></Stroke>
+)
+export const CautionIcon = ({ size }: { size?: number }) => (
+  <Stroke size={size}><path d="M5.7 2.5h4.6l3.2 3.2v4.6l-3.2 3.2H5.7l-3.2-3.2V5.7z" /><path d="M8 5.3v3.2" /><circle cx="8" cy="10.6" r=".4" fill="currentColor" /></Stroke>
+)

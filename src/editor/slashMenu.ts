@@ -13,6 +13,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { title: 'Bullet list', keys: 'ul unordered', run: c => c.toggleBulletList() },
   { title: 'Numbered list', keys: 'ol ordered', run: c => c.toggleOrderedList() },
   { title: 'Quote', keys: 'blockquote', run: c => c.toggleBlockquote() },
+  { title: 'Callout', keys: 'note tip important warning caution admonition alert', run: c => c.wrapIn('callout', { type: 'note' }) },
   { title: 'Code block', keys: 'pre', run: c => c.setCodeBlock() },
   { title: 'Table', keys: 'grid', run: c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }) },
   { title: 'Divider', keys: 'hr rule line separator', run: c => c.setHorizontalRule() },
