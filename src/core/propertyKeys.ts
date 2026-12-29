@@ -21,7 +21,7 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { key: 'status', help: 'Where it stands: draft, active, stable, superseded…', insert: 'active', offer: true },
   { key: 'owner', help: 'Who is responsible for this page.', insert: '', offer: true },
   { key: 'date', help: 'The date the page is about, e.g. 2026-10-14.', insert: '', offer: true },
-  { key: 'due', help: 'A deadline, e.g. 2027-01-15. The page then shows in Todos under that date.', insert: '', offer: true },
+  { key: 'due', help: 'A deadline, e.g. 2027-01-15, or a date word like fri, next-week or in-3-days (turned into its date when you finish editing). The page then shows in Todos under that date.', insert: '', offer: true },
   { key: 'stale_after', help: 'A date after which this page should be treated as out of date.', insert: '', offer: true },
   { key: 'resource', help: 'A link to what this page is about (a repo, a ticket, a document).', insert: '', offer: false },
   { key: 'sources', help: 'Where this information came from.', insert: '[]', offer: false },

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Page } from '../core/types'
 import { updatePage } from '../data/pages'
-import { NEW_FRONT, frontTags, frontText, frontType, isFlaggedPrivate, parseFront } from '../core/frontmatter'
+import { NEW_FRONT, frontTags, frontText, frontType, isFlaggedPrivate, parseFront, resolveDueWord } from '../core/frontmatter'
 import { addYamlKey, renameYamlKey, stripYamlKey, upsertYamlKey } from '../core/notefile'
 import { KNOWN_KEYS, TYPE_IDEAS, keyHints } from '../core/propertyKeys'
 import { LockIcon } from '../ui/icons'
@@ -24,6 +24,29 @@ export function PageProperties({ page, inheritedPrivate = false }: { page: Page;
     setText(next)
     updatePage(page.id, { frontmatter: next.trim() ? next : undefined })
   }
+
+  // A `due` date word is resolved when the edit is finished, not per keystroke: `mon` may be on its way
+  // to `monday`, `10-1` to `10-15`. `base` is the text when editing began, so a word that came from a
+  // file and wasn't touched here keeps its unknown "typed on" day and is left alone.
+  const latest = useRef(text)
+  latest.current = text
+  const base = useRef(text)
+  const openRef = useRef(open)
+  openRef.current = open
+  const finish = () => {
+    const cur = latest.current
+    const next = resolveDueWord(cur, base.current)
+    base.current = next
+    if (next !== cur) save(next)
+  }
+  const finishRef = useRef(finish)
+  finishRef.current = finish
+  useEffect(() => {
+    if (open) base.current = latest.current
+    else finishRef.current()
+  }, [open])
+  // Navigating away unmounts the page view (it is keyed by page id).
+  useEffect(() => () => void (openRef.current && finishRef.current()), [])
 
   const parsed = parseFront(text)
   const flagged = isFlaggedPrivate(text)
@@ -79,7 +102,12 @@ export function PageProperties({ page, inheritedPrivate = false }: { page: Page;
       </button>
 
       {open && (
-        <div className="fm-body">
+        <div
+          className="fm-body"
+          onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) finish()
+          }}
+        >
           {offered.length > 0 && (
             <div className="fm-add" onMouseLeave={() => setHelp('')}>
               <span className="fm-add-label">Add</span>
