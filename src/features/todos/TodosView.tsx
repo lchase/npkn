@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { Page } from '../../core/types'
 import { updatePage } from '../../data/pages'
-import { GROUP_LABEL, registryFromPages, statusList, type Group } from '../../core/labels'
+import { registryFromPages, statusList } from '../../core/labels'
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
-import { isOverdue, relativeLabel, toISO } from '../../core/dates'
+import { isOverdue, relativeLabel } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
+import { PageIcon } from '../../ui/icons'
+import { byDate, byStatus, duePages, filterRows, isDuePage } from './sections'
 
-type Section = { key: string; label: string; items: Todo[]; tone?: 'overdue' }
 type By = 'date' | 'status'
 
 const BY_KEY = 'npkn.todoGroup'
@@ -16,42 +17,6 @@ const loadBy = (): By => {
   } catch {
     return 'date'
   }
-}
-
-function byDate(todos: Todo[]): Section[] {
-  const today = toISO(new Date())
-  const g: Record<string, Todo[]> = { overdue: [], today: [], upcoming: [], none: [] }
-  for (const t of todos) {
-    if (!t.date) g.none.push(t)
-    else if (t.date < today) g.overdue.push(t)
-    else if (t.date === today) g.today.push(t)
-    else g.upcoming.push(t)
-  }
-  const cmp = (a: Todo, b: Todo) => (a.date ?? '').localeCompare(b.date ?? '')
-  g.overdue.sort(cmp)
-  g.upcoming.sort(cmp)
-  return [
-    { key: 'overdue', label: 'Overdue', items: g.overdue, tone: 'overdue' as const },
-    { key: 'today', label: 'Today', items: g.today },
-    { key: 'upcoming', label: 'Upcoming', items: g.upcoming },
-    { key: 'none', label: 'No date', items: g.none },
-  ].filter(x => x.items.length)
-}
-
-function byStatus(todos: Todo[], order: string[]): Section[] {
-  const rank = (t: Todo) => (t.status ? Math.max(0, order.indexOf(t.status.label.toLowerCase())) : 0)
-  const by = (a: Todo, b: Todo) => rank(a) - rank(b) || (a.date ?? '9999').localeCompare(b.date ?? '9999')
-  const group = (g: Group) => todos.filter(t => !t.closed && t.status?.group === g).sort(by)
-  return [
-    { key: 'active', label: GROUP_LABEL.active, items: group('active') },
-    // Open todos with no status are simply "to do".
-    {
-      key: 'todo',
-      label: GROUP_LABEL.todo,
-      items: todos.filter(t => !t.closed && (!t.status || t.status.group === 'todo')).sort(by),
-    },
-    { key: 'done', label: GROUP_LABEL.done, items: todos.filter(t => t.closed) },
-  ].filter(x => x.items.length)
 }
 
 export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: string) => void }) {
@@ -71,6 +36,7 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
 
   const registry = useMemo(() => registryFromPages(pages), [pages])
   const all = useMemo(() => extractTodos(pages, registry), [pages, registry])
+  const due = useMemo(() => duePages(pages), [pages])
   const order = useMemo(() => statusList(registry).map(s => s.label), [registry])
 
   const facets = useMemo(() => {
@@ -89,12 +55,7 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
     }
   }, [all, order, showDone])
 
-  const visible = all.filter(
-    t =>
-      (showDone || !t.closed) &&
-      (!cat || t.categories.includes(cat)) &&
-      (!status || t.status?.label.toLowerCase() === status),
-  )
+  const visible = filterRows([...all, ...due], { showDone, cat, status })
   const sections = by === 'date' ? byDate(visible) : byStatus(visible, order)
 
   const toggle = async (t: Todo) => {
@@ -169,20 +130,36 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
                       {g.label} <span>{g.items.length}</span>
                     </th>
                   </tr>
-                  {g.items.map(t => (
-                    <tr key={t.pageId + t.index} className={t.closed ? 'checked' : ''}>
-                      <td className="chk"><input type="checkbox" checked={t.closed} onChange={() => toggle(t)} /></td>
-                      <td className="todo-text">{t.text || <em>untitled</em>}</td>
-                      <td>
-                        {t.status && chip(t.status.label)}
-                        {t.categories.map(c => <span key={c}>{chip(c)}</span>)}
-                      </td>
-                      <td>
-                        {t.date && <span className={'chip chip-date' + (isOverdue(t.date) ? ' overdue' : '')}>{relativeLabel(t.date)}</span>}
-                      </td>
-                      <td><button className="src" onClick={() => onOpen(t.pageId)}>{t.pageTitle}</button></td>
-                    </tr>
-                  ))}
+                  {g.items.map(t =>
+                    isDuePage(t) ? (
+                      <tr key={'page:' + t.pageId} className="due-page">
+                        <td className="chk" />
+                        <td className="todo-text">
+                          <button className="due-page-title" onClick={() => onOpen(t.pageId)}>
+                            <PageIcon size={13} /> {t.pageTitle}
+                          </button>
+                        </td>
+                        <td />
+                        <td>
+                          <span className={'chip chip-date' + (isOverdue(t.date) ? ' overdue' : '')}>{relativeLabel(t.date)}</span>
+                        </td>
+                        <td />
+                      </tr>
+                    ) : (
+                      <tr key={t.pageId + t.index} className={t.closed ? 'checked' : ''}>
+                        <td className="chk"><input type="checkbox" checked={t.closed} onChange={() => toggle(t)} /></td>
+                        <td className="todo-text">{t.text || <em>untitled</em>}</td>
+                        <td>
+                          {t.status && chip(t.status.label)}
+                          {t.categories.map(c => <span key={c}>{chip(c)}</span>)}
+                        </td>
+                        <td>
+                          {t.date && <span className={'chip chip-date' + (isOverdue(t.date) ? ' overdue' : '')}>{relativeLabel(t.date)}</span>}
+                        </td>
+                        <td><button className="src" onClick={() => onOpen(t.pageId)}>{t.pageTitle}</button></td>
+                      </tr>
+                    ),
+                  )}
                 </tbody>
               ))}
             </table>

@@ -40,3 +40,10 @@ tr.checked .todo-text { color: var(--muted); text-decoration: line-through; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .src:hover { color: var(--accent); text-decoration: underline; }
+/* A page with `due:` in its properties: no checkbox, a page icon, and the title opens the page. */
+.due-page-title {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: none; background: none;
+  color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.due-page-title svg { color: var(--muted); flex: none; }
+.due-page-title:hover { color: var(--accent); text-decoration: underline; }
