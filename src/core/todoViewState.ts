@@ -8,17 +8,18 @@ export const TODO_FILTERS_KEY = 'npkn.todoFilters'
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
+const empty = (): TodoFilters => ({ query: '', cat: null, status: null })
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
 export function loadTodoFilters(store: Store | undefined): TodoFilters {
   try {
     const raw = store?.getItem(TODO_FILTERS_KEY)
     const v: unknown = raw ? JSON.parse(raw) : null
-    if (!v || typeof v !== 'object' || Array.isArray(v)) throw 0
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return empty()
     const o = v as Record<string, unknown>
     return { query: str(o.query), cat: str(o.cat) || null, status: str(o.status) || null }
   } catch {
-    return { query: '', cat: null, status: null }
+    return empty()
   }
 }
 

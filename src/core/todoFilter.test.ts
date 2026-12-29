@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterTodos } from './todoFilter'
+import { filterTodos, todoFacets } from './todoFilter'
 import type { Todo } from './todos'
 
 const todo = (text: string, o: Partial<Todo> = {}): Todo => ({
@@ -52,5 +52,32 @@ describe('filterTodos', () => {
   it('hides closed todos unless show done is on', () => {
     expect(filterTodos(todos, { ...none, query: 'flights' })).toEqual([])
     expect(texts(filterTodos(todos, { ...none, query: 'flights', showDone: true }))).toEqual(['Book flights'])
+  })
+})
+
+describe('todoFacets', () => {
+  const order = ['todo', 'doing', 'done']
+  const off = { cat: null, status: null, showDone: false }
+
+  it('counts open todos, statuses in registry order and labels most-used first', () => {
+    const f = todoFacets(todos, order, off)
+    expect(f.statuses).toEqual([['doing', 2]])
+    expect(f.labels).toEqual([['home', 1], ['work', 1]])
+  })
+  it('keeps an active label listed at 0 when no listed todo has it any more', () => {
+    expect(todoFacets(todos, order, { ...off, cat: 'gone' }).labels).toEqual([['home', 1], ['work', 1], ['gone', 0]])
+  })
+  it('keeps an active status listed at 0, in registry order', () => {
+    expect(todoFacets(todos, order, { ...off, status: 'todo' }).statuses).toEqual([['todo', 0], ['doing', 2]])
+  })
+  it('appends an active status that is missing from the registry', () => {
+    expect(todoFacets(todos, order, { ...off, status: 'vanished' }).statuses).toEqual([['doing', 2], ['vanished', 0]])
+  })
+  it('keeps a filter only done todos carry listed when show done is off', () => {
+    const done = [todo('Shipped', { closed: true, categories: ['ship'], status: { label: 'done', group: 'done' } })]
+    const f = todoFacets(done, order, { ...off, cat: 'ship', status: 'done' })
+    expect(f.labels).toEqual([['ship', 0]])
+    expect(f.statuses).toEqual([['done', 0]])
+    expect(todoFacets(done, order, { ...off, showDone: true })).toEqual({ statuses: [['done', 1]], labels: [['ship', 1]] })
   })
 })

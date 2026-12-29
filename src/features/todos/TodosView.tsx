@@ -5,7 +5,7 @@ import { GROUP_LABEL, registryFromPages, statusList, type Group } from '../../co
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
 import { isOverdue, relativeLabel, toISO } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
-import { filterTodos } from '../../core/todoFilter'
+import { filterTodos, todoFacets } from '../../core/todoFilter'
 import { CloseIcon, SearchIcon } from '../../ui/icons'
 import { loadTodoFilters, saveTodoFilters } from '../../core/todoViewState'
 
@@ -89,26 +89,7 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
   const all = useMemo(() => extractTodos(pages, registry), [pages, registry])
   const order = useMemo(() => statusList(registry).map(s => s.label), [registry])
 
-  const facets = useMemo(() => {
-    const open = all.filter(t => showDone || !t.closed)
-    const tally = (pick: (t: Todo) => string[]) => {
-      const m = new Map<string, number>()
-      for (const t of open) for (const k of pick(t)) m.set(k, (m.get(k) ?? 0) + 1)
-      return m
-    }
-    const st = tally(t => (t.status ? [t.status.label.toLowerCase()] : []))
-    const cats = tally(t => t.categories)
-    // A remembered filter stays listed (at 0) when nothing open carries it any more, so it can be turned off.
-    if (status && !st.has(status)) st.set(status, 0)
-    if (cat && !cats.has(cat)) cats.set(cat, 0)
-    const statuses = order.filter(s => st.has(s)).map(s => [s, st.get(s)!] as const)
-    if (status && !order.includes(status)) statuses.push([status, 0])
-    return {
-      // Statuses keep the registry's order (to do, doing, done...); labels go most-used first.
-      statuses,
-      labels: [...cats].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
-    }
-  }, [all, order, showDone, cat, status])
+  const facets = useMemo(() => todoFacets(all, order, { cat, status, showDone }), [all, order, showDone, cat, status])
 
   const visible = filterTodos(all, { query, cat, status, showDone })
   const searching = query.trim() !== ''
@@ -187,6 +168,8 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
           {sections.length === 0 &&
             (searching ? (
               <p className="empty">No todos match “{query.trim()}”.</p>
+            ) : cat || status ? (
+              <p className="empty">No todos match this filter.</p>
             ) : (
               <p className="empty">Nothing here. Add a todo in any page with <code>[]</code>.</p>
             ))}
