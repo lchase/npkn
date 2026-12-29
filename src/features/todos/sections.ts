@@ -33,15 +33,6 @@ export function duePages(pages: Page[]): DuePage[] {
 
 export type Section = { key: string; label: string; items: Row[]; tone?: 'overdue' }
 
-export function filterRows(rows: Row[], f: { showDone: boolean; cat: string | null; status: string | null }): Row[] {
-  return rows.filter(
-    t =>
-      (f.showDone || !t.closed) &&
-      (!f.cat || t.categories.includes(f.cat)) &&
-      (!f.status || t.status?.label.toLowerCase() === f.status),
-  )
-}
-
 export function byDate(rows: Row[], now = new Date()): Section[] {
   const today = toISO(now)
   const g: Record<string, Row[]> = { overdue: [], today: [], upcoming: [], none: [] }

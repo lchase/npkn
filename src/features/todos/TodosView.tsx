@@ -5,13 +5,9 @@ import { registryFromPages, statusList } from '../../core/labels'
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
 import { isOverdue, relativeLabel } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
-<<<<<<< 1b0d00954b218a21dece563f909c28b991a525a2
-import { PageIcon } from '../../ui/icons'
-import { byDate, byStatus, duePages, filterRows, isDuePage } from './sections'
-=======
 import { filterTodos } from '../../core/todoFilter'
-import { CloseIcon, SearchIcon } from '../../ui/icons'
->>>>>>> ab30a18169477a1fd4bcf71ef933b126bac1563d
+import { CloseIcon, PageIcon, SearchIcon } from '../../ui/icons'
+import { byDate, byStatus, duePages, isDuePage } from './sections'
 
 type By = 'date' | 'status'
 
@@ -61,12 +57,8 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
     }
   }, [all, order, showDone])
 
-<<<<<<< 1b0d00954b218a21dece563f909c28b991a525a2
-  const visible = filterRows([...all, ...due], { showDone, cat, status })
-=======
-  const visible = filterTodos(all, { query, cat, status, showDone })
+  const visible = filterTodos([...all, ...due], { query, cat, status, showDone })
   const searching = query.trim() !== ''
->>>>>>> ab30a18169477a1fd4bcf71ef933b126bac1563d
   const sections = by === 'date' ? byDate(visible) : byStatus(visible, order)
 
   const toggle = async (t: Todo) => {

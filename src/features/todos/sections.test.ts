@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { effectiveRegistry, statusList } from '../../core/labels'
 import { extractTodos } from '../../core/todos'
+import { filterTodos } from '../../core/todoFilter'
 import type { Doc, Page } from '../../core/types'
-import { byDate, byStatus, duePages, filterRows, isDuePage, type Row, type Section } from './sections'
+import { byDate, byStatus, duePages, isDuePage, type Row, type Section } from './sections'
 
 const chip = (value: string, kind = 'category', iso: string | null = null): Doc => ({ type: 'chip', attrs: { kind, value, iso } })
 const item = (text: string, ...c: Doc[]): Doc => ({
@@ -31,7 +32,7 @@ const pages = [
 const rows = (): Row[] => [...extractTodos(pages, reg), ...duePages(pages)]
 const name = (r: Row) => (isDuePage(r) ? `page:${r.pageTitle}` : r.text)
 const shape = (s: Section[]) => Object.fromEntries(s.map(x => [x.key, x.items.map(name)]))
-const all = { showDone: false, cat: null, status: null }
+const all = { query: '', showDone: false, cat: null, status: null }
 
 describe('due pages in the Todos view', () => {
   it('only pages with a real due date become rows', () => {
@@ -43,7 +44,7 @@ describe('due pages in the Todos view', () => {
   })
 
   it('places them in Overdue, Today and Upcoming, sorted by date among the todos', () => {
-    expect(shape(byDate(filterRows(rows(), all), now))).toEqual({
+    expect(shape(byDate(filterTodos(rows(), all), now))).toEqual({
       overdue: ['old', 'page:Taxes'],
       today: ['page:Standup'],
       upcoming: ['soon', 'page:Launch', 'later'],
@@ -57,23 +58,28 @@ describe('due pages in the Todos view', () => {
 
   it('shows due pages when there are no todos', () => {
     const only = [page('Launch', 'due: 2027-01-15\n')]
-    expect(shape(byDate(filterRows([...extractTodos(only, reg), ...duePages(only)], all), now))).toEqual({ upcoming: ['page:Launch'] })
+    expect(shape(byDate(filterTodos([...extractTodos(only, reg), ...duePages(only)], all), now))).toEqual({ upcoming: ['page:Launch'] })
   })
 
   it('lists due pages under "To do" by status', () => {
     const order = statusList(reg).map(s => s.label)
-    expect(shape(byStatus(filterRows(rows(), all), order))).toEqual({
+    expect(shape(byStatus(filterTodos(rows(), all), order))).toEqual({
       active: ['soon'],
       todo: ['old', 'page:Taxes', 'page:Standup', 'page:Launch', 'later', 'undated'],
     })
   })
 
   it('a label or status filter hides them', () => {
-    expect(filterRows(rows(), { ...all, cat: 'work' }).map(name)).toEqual(['later'])
-    expect(filterRows(rows(), { ...all, status: 'doing' }).map(name)).toEqual(['soon'])
+    expect(filterTodos(rows(), { ...all, cat: 'work' }).map(name)).toEqual(['later'])
+    expect(filterTodos(rows(), { ...all, status: 'doing' }).map(name)).toEqual(['soon'])
+  })
+
+  it('search matches due page titles', () => {
+    expect(filterTodos(rows(), { ...all, query: 'launch' }).map(name)).toEqual(['page:Launch'])
+    expect(filterTodos(rows(), { ...all, query: 'notes' }).map(name)).toEqual(['old', 'later', 'soon', 'undated'])
   })
 
   it('they are never closed, so "show done" off keeps them', () => {
-    expect(filterRows(duePages(pages), all)).toHaveLength(3)
+    expect(filterTodos(duePages(pages), all)).toHaveLength(3)
   })
 })
