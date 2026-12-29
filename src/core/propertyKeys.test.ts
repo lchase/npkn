@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseFront } from './frontmatter'
 import { NEW_FRONT } from './frontmatter'
 import { addYamlKey, renameYamlKey } from './notefile'
-import { keyHints } from './propertyKeys'
+import { keyHelp, keyHints } from './propertyKeys'
 
 const hint = (k: string) => keyHints([k])[0]?.suggestion
 
@@ -69,4 +69,8 @@ describe('NEW_FRONT', () => {
     }
     expect(text).toContain('# private: true')
   })
+})
+
+describe('due help', () => {
+  it('says date words work', () => expect(keyHelp('due')).toMatch(/date word.*fri.*next-week.*in-3-days/))
 })

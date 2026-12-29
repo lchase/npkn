@@ -1,5 +1,6 @@
 import { parse } from 'yaml'
 import type { Page } from './types'
+import { parseDate } from './dates'
 
 /**
  * Open Knowledge Format front matter. Only `type` is required by the format; everything else,
@@ -54,6 +55,31 @@ export function frontDue(frontmatter: string | undefined): string | null {
   const [y, mo, d] = [+m[1], +m[2], +m[3]]
   const dt = new Date(Date.UTC(y, mo - 1, d))
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? m[0] : null
+}
+
+/**
+ * Replace a date word in `due:` (fri, next-week, in-3-days…) with the ISO date a chip would get, counted
+ * from `now`. Runs when an edit in the app is finished, and only if `due` differs from `before` (the text
+ * when the edit began): a word written by another tool or an import has no known "typed on" day, so it
+ * stays. Only the value on the `due` line changes; its quotes, its comment and every other line are kept.
+ */
+export function resolveDueWord(text: string, before: string | undefined, now = new Date()): string {
+  const p = parseFront(text)
+  if (!p || !p.ok) return text
+  const v = p.data.due
+  if (typeof v !== 'string') return text
+  const b = parseFront(before)
+  if (b?.ok && b.data.due === v) return text
+  const word = v.trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(word)) return text
+  const iso = parseDate(word, now)
+  if (!iso) return text
+  const next = text.replace(/^(due:[ \t]*)(["']?)([^\s"'#]+)\2(?=[ \t]+#|[ \t]*$)/m, (all, head, q, w) =>
+    w === word ? head + q + iso + q : all,
+  )
+  // Anything unusual (a block scalar, escapes) is left alone rather than rewritten wrongly.
+  const check = parseFront(next)
+  return check?.ok && check.data.due === iso ? next : text
 }
 
 export const NEW_FRONT = (title: string) =>
