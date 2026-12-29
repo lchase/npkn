@@ -1,15 +1,25 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Page } from '../../core/types'
 import { updatePage } from '../../data/pages'
 import { registryFromPages, statusList } from '../../core/labels'
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
 import { isOverdue, relativeLabel } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
-import { filterTodos } from '../../core/todoFilter'
+import { filterTodos, todoFacets } from '../../core/todoFilter'
 import { CloseIcon, PageIcon, SearchIcon } from '../../ui/icons'
+import { loadTodoFilters, saveTodoFilters } from '../../core/todoViewState'
 import { byDate, byStatus, duePages, isDuePage } from './sections'
 
 type By = 'date' | 'status'
+
+// Touching `localStorage` itself can throw when storage is blocked.
+const storage = () => {
+  try {
+    return localStorage
+  } catch {
+    return undefined
+  }
+}
 
 const BY_KEY = 'npkn.todoGroup'
 const loadBy = (): By => {
@@ -21,11 +31,14 @@ const loadBy = (): By => {
 }
 
 export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: string) => void }) {
-  const [cat, setCat] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [saved] = useState(() => loadTodoFilters(storage()))
+  const [cat, setCat] = useState<string | null>(saved.cat)
+  const [status, setStatus] = useState<string | null>(saved.status)
   const [showDone, setShowDone] = useState(false)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(saved.query)
   const [by, setByState] = useState<By>(loadBy)
+
+  useEffect(() => saveTodoFilters(storage(), { query, cat, status }), [query, cat, status])
 
   const setBy = (b: By) => {
     setByState(b)
@@ -41,21 +54,7 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
   const due = useMemo(() => duePages(pages), [pages])
   const order = useMemo(() => statusList(registry).map(s => s.label), [registry])
 
-  const facets = useMemo(() => {
-    const open = all.filter(t => showDone || !t.closed)
-    const tally = (pick: (t: Todo) => string[]) => {
-      const m = new Map<string, number>()
-      for (const t of open) for (const k of pick(t)) m.set(k, (m.get(k) ?? 0) + 1)
-      return m
-    }
-    const st = tally(t => (t.status ? [t.status.label.toLowerCase()] : []))
-    const cats = tally(t => t.categories)
-    return {
-      // Statuses keep the registry's order (to do, doing, done...); labels go most-used first.
-      statuses: order.filter(s => st.has(s)).map(s => [s, st.get(s)!] as const),
-      labels: [...cats].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
-    }
-  }, [all, order, showDone])
+  const facets = useMemo(() => todoFacets(all, order, { cat, status, showDone }), [all, order, showDone, cat, status])
 
   const visible = filterTodos([...all, ...due], { query, cat, status, showDone })
   const searching = query.trim() !== ''
@@ -134,6 +133,8 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
           {sections.length === 0 &&
             (searching ? (
               <p className="empty">No todos match “{query.trim()}”.</p>
+            ) : cat || status ? (
+              <p className="empty">No todos match this filter.</p>
             ) : (
               <p className="empty">Nothing here. Add a todo in any page with <code>[]</code>.</p>
             ))}
