@@ -49,6 +49,49 @@ describe('parseDate', () => {
   })
 })
 
+describe('parseDate: next-week, end-of-month, in-N-days', () => {
+  it('reads next-week as the coming Monday, a full week on from a Monday', () => {
+    expect(parseDate('next-week', new Date(2026, 9, 12, 15, 30))).toBe('2026-10-19') // Monday
+    expect(parseDate('next-week', now)).toBe('2026-10-19') // Wednesday
+    expect(parseDate('next-week', new Date(2026, 9, 18, 15, 30))).toBe('2026-10-19') // Sunday
+    expect(parseDate('next-week', new Date(2026, 11, 30, 15, 30))).toBe('2027-01-04')
+  })
+
+  it('reads end-of-month as the last day of this month', () => {
+    expect(parseDate('end-of-month', now)).toBe('2026-10-31')
+    expect(parseDate('end-of-month', new Date(2026, 10, 3))).toBe('2026-11-30')
+    expect(parseDate('end-of-month', new Date(2028, 1, 10))).toBe('2028-02-29')
+    expect(parseDate('end-of-month', new Date(2026, 1, 10))).toBe('2026-02-28')
+    expect(parseDate('end-of-month', new Date(2026, 9, 31, 23, 59))).toBe('2026-10-31')
+    expect(parseDate('end-of-month', new Date(2026, 11, 31))).toBe('2026-12-31')
+  })
+
+  it('reads in-N-days as N days after today', () => {
+    expect(parseDate('in-0-days', now)).toBe('2026-10-14')
+    expect(parseDate('in-1-days', now)).toBe('2026-10-15')
+    expect(parseDate('in-3-days', now)).toBe('2026-10-17')
+    expect(parseDate('in-18-days', now)).toBe('2026-11-01')
+    expect(parseDate('in-2-days', new Date(2026, 11, 31))).toBe('2027-01-02')
+    expect(parseDate('in-1000-days', now)).toBe('2029-07-10')
+  })
+
+  it('leaves in-N-days a category when the year would not have four digits', () => {
+    expect(parseDate('in-3000000-days', now)).toBeNull()
+    expect(parseDate('in-' + '9'.repeat(400) + '-days', now)).toBeNull()
+  })
+
+  it('reads the new words case-insensitively', () => {
+    expect(parseDate('Next-Week', now)).toBe('2026-10-19')
+    expect(parseDate('END-OF-MONTH', now)).toBe('2026-10-31')
+    expect(parseDate('In-3-Days', now)).toBe('2026-10-17')
+  })
+
+  it('returns null for near misses', () => {
+    for (const w of ['next', 'in-days', 'in-x-days', 'in--3-days', 'in-1-day', 'in-3-day', 'in-1.5-days', 'next-weeks', 'end-of-months'])
+      expect(parseDate(w, now), w).toBeNull()
+  })
+})
+
 describe('relativeLabel', () => {
   it('names the days next to today', () => {
     expect(relativeLabel('2026-10-14', now)).toBe('Today')

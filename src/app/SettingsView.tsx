@@ -58,7 +58,7 @@ const SHORTCUTS: [string, string][] = [
   ['[] ', 'Todo'],
   ['## ', 'Heading (# to ######)'],
   ['```ts ', 'Code block with language'],
-  ['@fri  @today', 'Date chip'],
+  ['@fri  @today  @next-week  @end-of-month  @in-3-days', 'Date chip'],
   ['@doing  @done', 'Status or label chip'],
 ]
 

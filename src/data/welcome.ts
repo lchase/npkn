@@ -219,7 +219,7 @@ ORDER BY open DESC;`,
         li([code('> '), t('  quote, '), code('---'), t('  divider')]),
         li([code('**bold**'), t(' '), code('*italic*'), t(' '), code('~~strike~~'), t(' '), code('`code`')]),
         li([code('```lang '), t('  code block')]),
-        li([code('@work '), t(' category chip, '), code('@fri '), t(' '), code('@oct-20 '), t(' '), code('@2026-12-01 '), t(' date chip')]),
+        li([code('@work '), t(' category chip, '), code('@fri '), t(' '), code('@next-week '), t(' '), code('@end-of-month '), t(' '), code('@in-3-days '), t(' '), code('@oct-20 '), t(' '), code('@2026-12-01 '), t(' date chip')]),
       ),
     ],
   }
