@@ -17,14 +17,25 @@ describe('keyHints', () => {
     ['tpye', 'type'],
     ['statuss', 'status'],
     ['pined', 'pinned'],
+    ['Due', 'due'],
+    ['DUE', 'due'],
+    ['dux', 'due'],
+    ['deu', 'due'], // transposition
   ])('%s -> %s', (typo, expected) => expect(hint(typo)).toBe(expected))
 
-  it.each(['owner', 'custom_key', 'hiring_stage', 'zz', 'x', 'department', 'due', 'priority', 'url'])('leaves %j alone', k => {
+  it.each(['owner', 'custom_key', 'hiring_stage', 'zz', 'x', 'department', 'priority', 'url'])('leaves %j alone', k => {
     expect(hint(k)).toBeUndefined()
   })
 
   it('never flags real keys', () => {
-    expect(keyHints(['type', 'title', 'description', 'tags', 'private', 'id', 'status', 'owner', 'date', 'pinned'])).toEqual([])
+    expect(keyHints(['type', 'title', 'description', 'tags', 'private', 'id', 'status', 'owner', 'date', 'due', 'pinned'])).toEqual([])
+  })
+
+  it('adding `due` does not pull date-like keys towards it', () => {
+    expect(hint('date')).toBeUndefined()
+    expect(hint('Date')).toBe('date')
+    expect(hint('dat')).toBe('date')
+    expect(hint('dates')).toBe('date')
   })
 
   it("doesn't turn a legitimate custom key into a false alarm", () => {

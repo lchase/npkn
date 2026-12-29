@@ -40,6 +40,22 @@ export function frontText(data: FrontMatter, key: string): string {
   return typeof v === 'string' ? v : v == null ? '' : typeof v === 'object' ? '' : String(v)
 }
 
+/**
+ * `due:` as an ISO date, or null. Only a real calendar date in `YYYY-MM-DD` form counts; anything else
+ * (empty, 2027-02-30, words, a list, broken YAML) is ignored rather than guessed at.
+ */
+export function frontDue(frontmatter: string | undefined): string | null {
+  const p = parseFront(frontmatter)
+  if (!p || !p.ok) return null
+  const v = p.data.due
+  if (typeof v !== 'string') return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim())
+  if (!m) return null
+  const [y, mo, d] = [+m[1], +m[2], +m[3]]
+  const dt = new Date(Date.UTC(y, mo - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? m[0] : null
+}
+
 export const NEW_FRONT = (title: string) =>
   `type: note  # note, meeting, decision, project, person, runbook…\n` +
   `title: ${JSON.stringify(title || 'Untitled')}\n` +
