@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Page } from '../../core/types'
 import { updatePage } from '../../data/pages'
 import { GROUP_LABEL, registryFromPages, statusList, type Group } from '../../core/labels'
@@ -7,9 +7,19 @@ import { isOverdue, relativeLabel, toISO } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
 import { filterTodos } from '../../core/todoFilter'
 import { CloseIcon, SearchIcon } from '../../ui/icons'
+import { loadTodoFilters, saveTodoFilters } from '../../core/todoViewState'
 
 type Section = { key: string; label: string; items: Todo[]; tone?: 'overdue' }
 type By = 'date' | 'status'
+
+// Touching `localStorage` itself can throw when storage is blocked.
+const storage = () => {
+  try {
+    return localStorage
+  } catch {
+    return undefined
+  }
+}
 
 const BY_KEY = 'npkn.todoGroup'
 const loadBy = (): By => {
@@ -57,11 +67,14 @@ function byStatus(todos: Todo[], order: string[]): Section[] {
 }
 
 export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: string) => void }) {
-  const [cat, setCat] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [saved] = useState(() => loadTodoFilters(storage()))
+  const [cat, setCat] = useState<string | null>(saved.cat)
+  const [status, setStatus] = useState<string | null>(saved.status)
   const [showDone, setShowDone] = useState(false)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(saved.query)
   const [by, setByState] = useState<By>(loadBy)
+
+  useEffect(() => saveTodoFilters(storage(), { query, cat, status }), [query, cat, status])
 
   const setBy = (b: By) => {
     setByState(b)
@@ -85,12 +98,17 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
     }
     const st = tally(t => (t.status ? [t.status.label.toLowerCase()] : []))
     const cats = tally(t => t.categories)
+    // A remembered filter stays listed (at 0) when nothing open carries it any more, so it can be turned off.
+    if (status && !st.has(status)) st.set(status, 0)
+    if (cat && !cats.has(cat)) cats.set(cat, 0)
+    const statuses = order.filter(s => st.has(s)).map(s => [s, st.get(s)!] as const)
+    if (status && !order.includes(status)) statuses.push([status, 0])
     return {
       // Statuses keep the registry's order (to do, doing, done...); labels go most-used first.
-      statuses: order.filter(s => st.has(s)).map(s => [s, st.get(s)!] as const),
+      statuses,
       labels: [...cats].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     }
-  }, [all, order, showDone])
+  }, [all, order, showDone, cat, status])
 
   const visible = filterTodos(all, { query, cat, status, showDone })
   const searching = query.trim() !== ''
