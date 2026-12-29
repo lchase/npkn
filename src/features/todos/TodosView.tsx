@@ -5,15 +5,10 @@ import { registryFromPages, statusList } from '../../core/labels'
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
 import { isOverdue, relativeLabel } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
-<<<<<<< 5c74a9f42bb19483c06b15a8b688d871eb4c53b5
 import { filterTodos, todoFacets } from '../../core/todoFilter'
-import { CloseIcon, SearchIcon } from '../../ui/icons'
-import { loadTodoFilters, saveTodoFilters } from '../../core/todoViewState'
-=======
-import { filterTodos } from '../../core/todoFilter'
 import { CloseIcon, PageIcon, SearchIcon } from '../../ui/icons'
+import { loadTodoFilters, saveTodoFilters } from '../../core/todoViewState'
 import { byDate, byStatus, duePages, isDuePage } from './sections'
->>>>>>> 339ab22f207d832a928e515cfb17943b215d8e9e
 
 type By = 'date' | 'status'
 
