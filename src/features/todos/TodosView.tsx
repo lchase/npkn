@@ -5,8 +5,13 @@ import { registryFromPages, statusList } from '../../core/labels'
 import { extractTodos, setTodoClosed, type Todo } from '../../core/todos'
 import { isOverdue, relativeLabel } from '../../core/dates'
 import { hueFor } from '../../editor/chip'
+<<<<<<< 1b0d00954b218a21dece563f909c28b991a525a2
 import { PageIcon } from '../../ui/icons'
 import { byDate, byStatus, duePages, filterRows, isDuePage } from './sections'
+=======
+import { filterTodos } from '../../core/todoFilter'
+import { CloseIcon, SearchIcon } from '../../ui/icons'
+>>>>>>> ab30a18169477a1fd4bcf71ef933b126bac1563d
 
 type By = 'date' | 'status'
 
@@ -23,6 +28,7 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
   const [cat, setCat] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [showDone, setShowDone] = useState(false)
+  const [query, setQuery] = useState('')
   const [by, setByState] = useState<By>(loadBy)
 
   const setBy = (b: By) => {
@@ -55,7 +61,12 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
     }
   }, [all, order, showDone])
 
+<<<<<<< 1b0d00954b218a21dece563f909c28b991a525a2
   const visible = filterRows([...all, ...due], { showDone, cat, status })
+=======
+  const visible = filterTodos(all, { query, cat, status, showDone })
+  const searching = query.trim() !== ''
+>>>>>>> ab30a18169477a1fd4bcf71ef933b126bac1563d
   const sections = by === 'date' ? byDate(visible) : byStatus(visible, order)
 
   const toggle = async (t: Todo) => {
@@ -76,6 +87,23 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
 
       <div className="todos-body">
         <div className="todos-rail">
+          <div className="todos-search">
+            <SearchIcon size={14} />
+            <input
+              type="search"
+              placeholder="Search todos"
+              aria-label="Search todos"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Escape' && setQuery('')}
+            />
+            {query && (
+              <button className="todos-search-clear" aria-label="Clear search" title="Clear search" onClick={() => setQuery('')}>
+                <CloseIcon size={12} />
+              </button>
+            )}
+          </div>
+
           <div className="seg" role="group" aria-label="Group by">
             <button className={by === 'date' ? 'on' : ''} onClick={() => setBy('date')}>By date</button>
             <button className={by === 'status' ? 'on' : ''} onClick={() => setBy('status')}>By status</button>
@@ -111,7 +139,12 @@ export function TodosView({ pages, onOpen }: { pages: Page[]; onOpen: (id: strin
         </div>
 
         <div className="todos-main">
-          {sections.length === 0 && <p className="empty">Nothing here. Add a todo in any page with <code>[]</code>.</p>}
+          {sections.length === 0 &&
+            (searching ? (
+              <p className="empty">No todos match “{query.trim()}”.</p>
+            ) : (
+              <p className="empty">Nothing here. Add a todo in any page with <code>[]</code>.</p>
+            ))}
           {sections.length > 0 && (
             <table className="todos-table">
               <thead>

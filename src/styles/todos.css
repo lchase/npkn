@@ -5,6 +5,16 @@
 .todos-body { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
 
 .todos-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px; }
+.todos-search {
+  display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted);
+}
+.todos-search:focus-within { border-color: var(--accent); }
+.todos-search input { flex: 1; min-width: 0; border: none; background: none; outline: none; color: var(--text); font: inherit; font-size: 13px; }
+/* Our own clear button is the visible one; hide the browser's. */
+.todos-search input::-webkit-search-cancel-button { display: none; }
+.todos-search-clear { display: flex; border: none; background: none; padding: 2px; color: var(--muted); border-radius: var(--radius); }
+.todos-search-clear:hover { color: var(--text); }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .seg button { flex: 1; border: none; background: none; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
 .seg button.on { background: var(--text); color: var(--bg); }

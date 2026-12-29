@@ -5,7 +5,7 @@ A stripped-down, local-first notes app. Think Notion with only the parts that ma
 - **WYSIWYG notes where markdown is just a shortcut.** Type `## `, `- `, `[] `, `` ```ts `` and it formats and the syntax disappears. No raw-markdown editing.
 - **Todos are just checkboxes with a category and a date.** Write them anywhere; they roll up into one Todos view grouped Overdue / Today / Upcoming / No date.
 - **Statuses.** Any label can be a status in one of three groups: *To do*, *In progress*, *Done*. Built in: `todo`, `doing`, `blocked`, `in-review`, `done`; add your own in Settings. The Todos view can group by status, and a todo tagged with a *Done* status counts as finished.
-- **Chips.** `@work` makes a category chip, `@fri` / `@oct-20` / `@2026-12-01` makes a date chip. Hyphens are fine (`@client-acme-q4`).
+- **Chips.** `@work` makes a category chip, `@fri` / `@next-week` / `@end-of-month` / `@in-3-days` / `@oct-20` / `@2026-12-01` makes a date chip. Hyphens are fine (`@client-acme-q4`).
 - **Ask your notes.** A chat (with a choice of animated characters) that answers from what you've written, using a local Ollama model.
 - **Links between pages.** Type `[[` to link a page (or create one). Click to follow; each page lists what links to it. Links are stored by page id in the app and written as ordinary relative `.md` links in files, so renames don't break them and other tools can follow them.
 - **Open Knowledge Format.** Each page can carry YAML front matter (`type`, `title`, `description`, `tags`, anything else), shown as a muted one-line summary under the title. Export a page or the whole notebook as plain `.md` files.
