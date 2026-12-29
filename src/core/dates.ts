@@ -18,13 +18,15 @@ export function addDays(d: Date, n: number): Date {
   return r
 }
 
-/** Turn a chip word (today, fri, 2026-10-15, 10-15, oct-15) into an ISO date, or null if it's a category. */
+/** Turn a chip word (today, fri, next-week, end-of-month, in-3-days, 2026-10-15, 10-15, oct-15) into an ISO date, or null if it's a category. */
 export function parseDate(word: string, now = new Date()): string | null {
   const w = word.toLowerCase()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
   if (w === 'today') return toISO(today)
   if (w === 'tomorrow' || w === 'tmrw') return toISO(addDays(today, 1))
+  if (w === 'next-week') return toISO(addDays(today, (8 - today.getDay()) % 7 || 7))
+  if (w === 'end-of-month') return toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0))
 
   const dayIdx = DAYS.findIndex(d => w === d || w === d + 'day' || w === d + 's')
   if (dayIdx >= 0 || ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].includes(w)) {
@@ -34,7 +36,14 @@ export function parseDate(word: string, now = new Date()): string | null {
     return toISO(addDays(today, diff))
   }
 
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(w)
+  let m = /^in-(\d+)-days$/.exec(w)
+  if (m) {
+    const d = addDays(today, +m[1])
+    // A huge N gives an invalid date or a 5+ digit year, which isn't an ISO date: leave it a category.
+    return d.getFullYear() <= 9999 ? toISO(d) : null
+  }
+
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(w)
   if (m) return validISO(+m[1], +m[2], +m[3])
 
   m = /^(\d{1,2})-(\d{1,2})$/.exec(w)

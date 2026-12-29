@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from './extensions'
 import { changeChip } from './chip'
+import { markdownToPage } from '../core/markdown'
 
 const chip = (value: string, kind = 'category', iso: string | null = null) => ({ type: 'chip', attrs: { kind, value, iso } })
 
@@ -84,5 +85,51 @@ describe('changeChip', () => {
   it('refuses a position that is not a chip', () => {
     setup()
     expect(changeChip(editor, 1, 'x')).toBe('refused')
+  })
+})
+
+describe('new date words in every way a chip is made', () => {
+  // Wednesday 14 October 2026.
+  const at = () => vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(2026, 9, 14, 15, 30))
+  afterEach(() => vi.useRealTimers())
+
+  /** Type one character at a time, so input rules fire as they do for a person. */
+  function type(text: string) {
+    for (const ch of text) {
+      const { view } = editor
+      const { from, to } = view.state.selection
+      const handled = view.someProp('handleTextInput', f => f(view, from, to, ch, () => view.state.tr.insertText(ch, from, to)))
+      if (!handled) view.dispatch(view.state.tr.insertText(ch, from, to))
+    }
+  }
+
+  it('makes date chips when typed', () => {
+    at()
+    editor = new Editor({ extensions: editorExtensions, content: '<p></p>' })
+    type('a @next-week @End-of-Month @in-3-days @in-3000000-days @in-1-day ')
+    expect(chips()).toEqual([
+      { kind: 'date', value: 'next-week', iso: '2026-10-19' },
+      { kind: 'date', value: 'End-of-Month', iso: '2026-10-31' },
+      { kind: 'date', value: 'in-3-days', iso: '2026-10-17' },
+      { kind: 'category', value: 'in-3000000-days', iso: null },
+      { kind: 'category', value: 'in-1-day', iso: null },
+    ])
+  })
+
+  it('makes a date chip when a chip is edited', () => {
+    at()
+    const [pos] = setup()
+    changeChip(editor, pos, 'in-0-days')
+    expect(chips()[0]).toEqual({ kind: 'date', value: 'in-0-days', iso: '2026-10-14' })
+  })
+
+  it('makes date chips when markdown is imported', () => {
+    at()
+    const para = markdownToPage('Due @next-week, @end-of-month and @in-18-days.', 'x.md').content.content![0]
+    expect(para.content!.filter(n => n.type === 'chip').map(n => n.attrs)).toEqual([
+      { kind: 'date', value: 'next-week', iso: '2026-10-19' },
+      { kind: 'date', value: 'end-of-month', iso: '2026-10-31' },
+      { kind: 'date', value: 'in-18-days', iso: '2026-11-01' },
+    ])
   })
 })
