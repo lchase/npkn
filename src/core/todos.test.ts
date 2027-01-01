@@ -119,6 +119,10 @@ describe('extractTodos dates', () => {
     const [x] = extractTodos([page(item(false, t('two '), date('2026-10-20'), date('2026-11-03')))], reg)
     expect(x.date).toBe('2026-11-03')
   })
+  it('a later date chip without an iso keeps the earlier date', () => {
+    const [x] = extractTodos([page(item(false, t('two '), date('2026-10-20'), chip('someday', 'date', null)))], reg)
+    expect(x.date).toBe('2026-10-20')
+  })
 })
 
 describe('extractTodos structure and indexes', () => {
